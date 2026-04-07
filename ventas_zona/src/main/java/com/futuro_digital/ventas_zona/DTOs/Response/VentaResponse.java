@@ -7,6 +7,8 @@ public record VentaResponse(
         Long idVenta,
         List<String> nombresArticulos,
         List<Integer> unidadesVendidas,
+        List<Double> subTotal,
         LocalDate fechaVenta,
+        Double total,
         String nombreVendedor
 ) { }

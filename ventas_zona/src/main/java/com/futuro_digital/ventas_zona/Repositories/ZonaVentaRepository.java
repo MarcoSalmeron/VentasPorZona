@@ -16,6 +16,8 @@ public interface ZonaVentaRepository extends JpaRepository<ZonaVenta, Long> {
 
     List<ZonaVenta> findAllByActivoFalse();
 
+    List<ZonaVenta> findAllByIdZonaVentaInAndActivoTrue(List<Long> idZonaVenta);
+
     Optional<ZonaVenta> findByIdZonaVentaAndActivoTrue(Long idZonaVenta);
 
     Optional<ZonaVenta> findByIdZonaVentaAndActivoFalse(Long idZonaVenta);

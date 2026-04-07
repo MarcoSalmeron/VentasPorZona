@@ -1,7 +1,9 @@
 package com.futuro_digital.ventas_zona.DTOs.Requests;
 
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotEmpty;
+
+import java.util.List;
 
 public record VendedorRequest(
         @NotBlank(message = "El DNI no debe ser nulo")
@@ -12,6 +14,6 @@ public record VendedorRequest(
         String telefono,
         @NotBlank(message = "La direccion no debe ir vacia")
         String direccion,
-        @NotNull(message = "El ID de la zona no debe ser nulo")
-        Long idZona
+        @NotEmpty(message = "Los ID's de las zonas no deben ser nulos")
+        List<Long> idZona
 ) { }

@@ -7,6 +7,7 @@ import com.futuro_digital.ventas_zona.DTOs.Response.ZonaVentaResponse;
 import com.futuro_digital.ventas_zona.Models.*;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 public class ResponseMapper {
 
@@ -29,7 +30,7 @@ public class ResponseMapper {
                 vendedor.getNombreVendedor(),
                 vendedor.getTelefono(),
                 vendedor.getDireccion(),
-                vendedor.getZonas().stream().map(zona -> zona.getZonaVenta().getNombreZona()).distinct().toList(),
+                vendedor.getZonas().stream().map(zona -> zona.getZonaVenta().getNombreZona()).collect(Collectors.toSet()),
                 ventaResponseList(vendedor.getVentas()));
     }
 
@@ -37,13 +38,16 @@ public class ResponseMapper {
         return vendedores.stream().map(ResponseMapper::toResponse).toList();
     }
 
-    public static VentaResponse toResponse(Venta venta){
+    public static VentaResponse toResponse(Venta venta) {
         return new VentaResponse(
                 venta.getIdVenta(),
-                venta.getDetalles().stream().map(d->d.getArticulo().getNombreArticulo()).toList(),
+                venta.getDetalles().stream().map(d -> d.getArticulo().getNombreArticulo()).toList(),
                 venta.getDetalles().stream().map(DetallesVenta::getUnidadesVendidas).toList(),
+                venta.getDetalles().stream().map(DetallesVenta::getTotal).toList(),
                 venta.getFechaVenta(),
-                venta.getVendedor().getNombreVendedor());
+                venta.getDetalles().stream().mapToDouble(DetallesVenta::getTotal).sum(),
+                venta.getVendedor().getNombreVendedor()
+        );
     }
 
     public static List<VentaResponse> ventaResponseList(List<Venta> ventas){
@@ -61,7 +65,7 @@ public class ResponseMapper {
         return new ZonaVentaResponse(
                 zonaVenta.getIdZonaVenta(),
                 zonaVenta.getNombreZona(),
-                zonaVenta.getVendedores().stream().map(v->v.getVendedor().getNombreVendedor()).toList());
+                zonaVenta.getVendedores().stream().map(v->v.getVendedor().getNombreVendedor()).collect(Collectors.toSet()));
     }
 
     public static List<ZonaVentaResponse> zonaVentaResponseList(List<ZonaVenta> zonaVentas){

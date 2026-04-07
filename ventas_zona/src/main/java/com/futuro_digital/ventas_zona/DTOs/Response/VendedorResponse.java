@@ -1,6 +1,7 @@
 package com.futuro_digital.ventas_zona.DTOs.Response;
 
 import java.util.List;
+import java.util.Set;
 
 public record VendedorResponse(
         Long idVendedor,
@@ -8,6 +9,6 @@ public record VendedorResponse(
         String nombreVendedor,
         String telefono,
         String direccion,
-        List<String> nombresZonas,
+        Set<String> nombresZonas,
         List<VentaResponse> ventas
 ) { }

@@ -1,4 +1,4 @@
-package com.futuro_digital.ventas_zona.Controllers;
+package com.futuro_digital.ventas_zona.Controllers.Admin;
 
 import com.futuro_digital.ventas_zona.DTOs.Requests.ArticuloRequest;
 import com.futuro_digital.ventas_zona.DTOs.Response.ArticuloResponse;
@@ -15,7 +15,7 @@ import java.util.List;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping(path = "/api/v1/articulo")
-public class ArticuloController {
+public class AdminArticuloController {
 
     private final ArticuloService articuloService;
 
@@ -31,7 +31,7 @@ public class ArticuloController {
         return ResponseEntity.ok(articuloService.articulosInactivos());
     }
 
-    @PostMapping("/find/{idArticulo}")
+    @GetMapping("/find/{idArticulo}")
     public ResponseEntity<ArticuloResponse> find(@PathVariable Long idArticulo){
         log.info("Endpoint Ejecutado: /api/v1/articulo/find/"+idArticulo);
         return ResponseEntity.ok(articuloService.buscarArticulo(idArticulo));

@@ -1,4 +1,4 @@
-package com.futuro_digital.ventas_zona.Controllers;
+package com.futuro_digital.ventas_zona.Controllers.Admin;
 
 import com.futuro_digital.ventas_zona.DTOs.Requests.VendedorRequest;
 import com.futuro_digital.ventas_zona.DTOs.Response.VendedorResponse;
@@ -15,7 +15,7 @@ import java.util.List;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping(path = "/api/v1/vendedor")
-public class VendedorController {
+public class AdminVendedorController {
 
     private final VendedorService vendedorService;
 
@@ -31,7 +31,7 @@ public class VendedorController {
         return ResponseEntity.ok(vendedorService.vendedoresInactivos());
     }
 
-    @PostMapping("/find/{idVendedor}")
+    @GetMapping("/find/{idVendedor}")
     public ResponseEntity<VendedorResponse> save(@PathVariable Long idVendedor){
         log.info("Endpoint Ejecutado: /api/v1/vendedor/find/"+idVendedor);
         return ResponseEntity.ok(vendedorService.buscarVendedor(idVendedor));

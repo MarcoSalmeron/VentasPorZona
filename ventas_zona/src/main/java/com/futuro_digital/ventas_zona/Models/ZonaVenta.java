@@ -1,17 +1,15 @@
 package com.futuro_digital.ventas_zona.Models;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 import java.io.Serial;
 import java.io.Serializable;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 
 @Data
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
@@ -24,7 +22,7 @@ public class ZonaVenta implements Serializable {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id_zona_venta")
+    @EqualsAndHashCode.Include
     private Long idZonaVenta;
 
     @Column(nullable = false, unique = true)
@@ -35,5 +33,5 @@ public class ZonaVenta implements Serializable {
 
     @OneToMany(mappedBy = "zonaVenta", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
-    private List<VendedorZona> vendedores = new ArrayList<>();
+    private Set<VendedorZona> vendedores = new HashSet<>();
 }

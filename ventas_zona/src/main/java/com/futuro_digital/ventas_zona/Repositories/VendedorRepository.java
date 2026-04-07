@@ -14,6 +14,8 @@ public interface VendedorRepository extends JpaRepository<Vendedor,Long> {
 
     List<Vendedor> findAllByActivoFalse();
 
+    List<Vendedor> findAllByIdVendedorInAndActivoTrue(List<Long> idVendedor);
+
     Optional<Vendedor> findByIdVendedorAndActivoTrue(Long idVendedor);
 
     Optional<Vendedor> findByIdVendedorAndActivoFalse(Long idVendedor);

@@ -24,16 +24,19 @@ public class VendedorServiceImpl implements VendedorService {
     private final ZonaVentaRepository zonaVentaRepository;
 
     /**
-     * Crear Vendedor verificando existencia de la Zona de Ventas
+     * Crear Vendedor verificando existencia de las Zonas de Ventas
      * @param request DTO del vendedor
      * @return response DTO del vendedor
      */
     @Override
     @Transactional
     public VendedorResponse crearVendedor(VendedorRequest request) {
-        ZonaVenta zonaVenta = zonaVentaRepository
-                .findByIdZonaVentaAndActivoTrue(request.idZona())
-                .orElseThrow(()->new EntityNotFoundException("Zona de Venta con ID: "+request.idZona()+" no encontrada!"));
+
+        List<ZonaVenta> zonasVentas = zonaVentaRepository
+                .findAllByIdZonaVentaInAndActivoTrue(request.idZona());
+
+        if (zonasVentas.size() != request.idZona().size())
+            throw new EntityNotFoundException("No se encontraron todas las zonas de venta!");
 
         Vendedor vendedor = Vendedor.builder()
                 .dni(request.dni().trim())
@@ -45,17 +48,24 @@ public class VendedorServiceImpl implements VendedorService {
 
         vendedor.getZonas().clear();
 
-        VendedorZona vz = VendedorZona.builder()
-                .vendedor(vendedor)
-                .zonaVenta(zonaVenta)
-                .build();
+        for (ZonaVenta zonaVenta : zonasVentas) {
+            VendedorZona vz = VendedorZona.builder()
+                    .vendedor(vendedor)
+                    .zonaVenta(zonaVenta)
+                    .build();
 
-        vendedor.getZonas().add(vz);
-        zonaVenta.getVendedores().add(vz);
+            vendedor.getZonas().add(vz);
+            zonaVenta.getVendedores().add(vz);
+        }
 
         return ResponseMapper.toResponse(vendedorRepository.save(vendedor));
     }
 
+    /**
+     * Buscar Vendedor por ID
+     * @param idVendedor
+     * @return response DTO del vendedor
+     */
     @Override
     @Transactional(readOnly = true)
     public VendedorResponse buscarVendedor(Long idVendedor) {
@@ -65,7 +75,7 @@ public class VendedorServiceImpl implements VendedorService {
     }
 
     /**
-     * Mostrar todos los vendedores
+     * Mostrar todos los vendedores activos
      * @return response list DTO de vendedores activos
      */
     @Override
@@ -74,6 +84,10 @@ public class VendedorServiceImpl implements VendedorService {
         return ResponseMapper.vendedorResponseList(vendedorRepository.findAllByActivoTrue());
     }
 
+    /**
+     * Mostrar todos los vendedores inactivos
+     * @return response list DTO de vendedores inactivos
+     */
     @Override
     @Transactional(readOnly = true)
     public List<VendedorResponse> vendedoresInactivos() {
@@ -89,13 +103,16 @@ public class VendedorServiceImpl implements VendedorService {
     @Override
     @Transactional
     public VendedorResponse actualizarVendedor(VendedorRequest request, Long idVendedor) {
+
         Vendedor vendedor = vendedorRepository
                 .findByIdVendedorAndActivoTrue(idVendedor)
-                .orElseThrow(()->new EntityNotFoundException("Vendedor con ID: "+idVendedor+" no encontrado!"));
+                .orElseThrow(() -> new EntityNotFoundException("Vendedor con ID: " + idVendedor + " no encontrado!"));
 
-        ZonaVenta zonaVenta = zonaVentaRepository
-                .findByIdZonaVentaAndActivoTrue(request.idZona())
-                .orElseThrow(()->new EntityNotFoundException("Zona de Venta con ID: "+request.idZona()+" no encontrado!"));
+        List<ZonaVenta> zonasVentas = zonaVentaRepository
+                .findAllByIdZonaVentaInAndActivoTrue(request.idZona());
+
+        if (zonasVentas.size() != request.idZona().size())
+            throw new EntityNotFoundException("No se encontraron todas las zonas de venta!");
 
         vendedor.setDni(request.dni().trim());
         vendedor.setNombreVendedor(request.nombreVendedor().toUpperCase().trim());
@@ -104,13 +121,15 @@ public class VendedorServiceImpl implements VendedorService {
 
         vendedor.getZonas().clear();
 
-        VendedorZona vz = VendedorZona.builder()
-                .vendedor(vendedor)
-                .zonaVenta(zonaVenta)
-                .build();
+        for (ZonaVenta zonaVenta : zonasVentas) {
+            VendedorZona vz = VendedorZona.builder()
+                    .vendedor(vendedor)
+                    .zonaVenta(zonaVenta)
+                    .build();
 
-        vendedor.getZonas().add(vz);
-        zonaVenta.getVendedores().add(vz);
+            vendedor.getZonas().add(vz);
+            zonaVenta.getVendedores().add(vz);
+        }
 
         return ResponseMapper.toResponse(vendedorRepository.save(vendedor));
     }
@@ -131,6 +150,10 @@ public class VendedorServiceImpl implements VendedorService {
         vendedorRepository.save(vendedor);
     }
 
+    /**
+     * Activar bandera en Vendedor
+     * @param idVendedor
+     */
     @Override
     @Transactional
     public void activarVendedor(Long idVendedor) {

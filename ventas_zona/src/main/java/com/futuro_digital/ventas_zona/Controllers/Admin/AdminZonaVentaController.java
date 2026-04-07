@@ -1,4 +1,4 @@
-package com.futuro_digital.ventas_zona.Controllers;
+package com.futuro_digital.ventas_zona.Controllers.Admin;
 
 import com.futuro_digital.ventas_zona.DTOs.Requests.ZonaVentaRequest;
 import com.futuro_digital.ventas_zona.DTOs.Response.ZonaVentaResponse;
@@ -15,7 +15,7 @@ import java.util.List;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping(path = "/api/v1/zona")
-public class ZonaVentaController {
+public class AdminZonaVentaController {
 
     private final ZonaVentaService zonaVentaService;
 
@@ -31,7 +31,7 @@ public class ZonaVentaController {
         return ResponseEntity.ok(zonaVentaService.zonaVentasInactivas());
     }
 
-    @PostMapping("/find/{idZona}")
+    @GetMapping("/find/{idZona}")
     public ResponseEntity<ZonaVentaResponse> allInactive(@PathVariable Long idZona){
         log.info("Endpoint Ejecutado: /api/v1/zona/find/"+idZona);
         return ResponseEntity.ok(zonaVentaService.buscarZonaVenta(idZona));

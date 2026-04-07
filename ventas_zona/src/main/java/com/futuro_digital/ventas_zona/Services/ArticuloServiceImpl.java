@@ -22,7 +22,7 @@ public class ArticuloServiceImpl implements ArticuloService {
     @Transactional
     public ArticuloResponse crearArticulo(ArticuloRequest request) {
         Articulo articulo = Articulo.builder()
-                .nombreArticulo(request.nombreArticulo())
+                .nombreArticulo(request.nombreArticulo().toUpperCase().trim())
                 .precioUnitario(request.precioUnitario())
                 .cantidadAlmacen(request.cantidadAlmacen())
                 .activo(true)
@@ -57,7 +57,7 @@ public class ArticuloServiceImpl implements ArticuloService {
                 .findByIdArticuloAndActivoTrue(idArticulo)
                 .orElseThrow(()->new EntityNotFoundException("Articulo con ID: "+idArticulo+" no encontrado!"));
 
-        articulo.setNombreArticulo(request.nombreArticulo());
+        articulo.setNombreArticulo(request.nombreArticulo().toUpperCase().trim());
         articulo.setPrecioUnitario(request.precioUnitario());
         articulo.setCantidadAlmacen(request.cantidadAlmacen());
 
