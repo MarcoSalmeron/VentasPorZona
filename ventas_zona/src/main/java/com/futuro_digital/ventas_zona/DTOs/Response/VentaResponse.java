@@ -10,5 +10,6 @@ public record VentaResponse(
         List<Double> subTotal,
         LocalDate fechaVenta,
         Double total,
-        String nombreVendedor
+        String nombreVendedor,
+        String nombreUsuario
 ) { }

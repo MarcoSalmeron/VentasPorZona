@@ -2,11 +2,13 @@ package com.futuro_digital.ventas_zona.Controllers.Admin;
 
 import com.futuro_digital.ventas_zona.DTOs.Requests.VentaRequest;
 import com.futuro_digital.ventas_zona.DTOs.Response.VentaResponse;
+import com.futuro_digital.ventas_zona.Models.User;
 import com.futuro_digital.ventas_zona.Services.VentaService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -38,9 +40,10 @@ public class AdminVentaController {
     }
 
     @PostMapping("/save")
-    public ResponseEntity<VentaResponse> save(@RequestBody @Valid VentaRequest request){
+    public ResponseEntity<VentaResponse> save(@RequestBody @Valid VentaRequest request, @AuthenticationPrincipal User user){
         log.info("Endpoint Ejecutado: /api/v1/venta/save");
-        return ResponseEntity.ok(ventaService.crearVenta(request));
+        log.info("Usuario: "+user.getUsername());
+        return ResponseEntity.ok(ventaService.crearVenta(request, user));
     }
 
     @PutMapping("/activate/{idVenta}")

@@ -1,9 +1,6 @@
 package com.futuro_digital.ventas_zona.Mapper;
 
-import com.futuro_digital.ventas_zona.DTOs.Response.ArticuloResponse;
-import com.futuro_digital.ventas_zona.DTOs.Response.VendedorResponse;
-import com.futuro_digital.ventas_zona.DTOs.Response.VentaResponse;
-import com.futuro_digital.ventas_zona.DTOs.Response.ZonaVentaResponse;
+import com.futuro_digital.ventas_zona.DTOs.Response.*;
 import com.futuro_digital.ventas_zona.Models.*;
 
 import java.util.List;
@@ -46,7 +43,8 @@ public class ResponseMapper {
                 venta.getDetalles().stream().map(DetallesVenta::getTotal).toList(),
                 venta.getFechaVenta(),
                 venta.getDetalles().stream().mapToDouble(DetallesVenta::getTotal).sum(),
-                venta.getVendedor().getNombreVendedor()
+                venta.getVendedor().getNombreVendedor(),
+                venta.getUsuario().getUsername()
         );
     }
 
@@ -70,5 +68,17 @@ public class ResponseMapper {
 
     public static List<ZonaVentaResponse> zonaVentaResponseList(List<ZonaVenta> zonaVentas){
         return zonaVentas.stream().map(ResponseMapper::toResponse).toList();
+    }
+
+    public static UserResponse toResponse(User user){
+        return new UserResponse(
+                user.getIdUsuario(),
+                user.getUsername(),
+                user.getPassword(),
+                user.getRole().name());
+    }
+
+    public static List<UserResponse> userResponseList(List<User> users){
+        return users.stream().map(ResponseMapper::toResponse).toList();
     }
 }

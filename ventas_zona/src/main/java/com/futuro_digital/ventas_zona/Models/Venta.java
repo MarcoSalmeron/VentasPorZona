@@ -40,4 +40,7 @@ public class Venta implements Serializable {
     @Builder.Default
     private List<DetallesVenta> detalles = new ArrayList<>();
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_usuario", nullable = false)
+    private User usuario;
 }

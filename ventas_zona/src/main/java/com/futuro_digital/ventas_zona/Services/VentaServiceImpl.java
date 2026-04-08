@@ -4,15 +4,13 @@ import com.futuro_digital.ventas_zona.DTOs.Requests.DetallesVentaRequest;
 import com.futuro_digital.ventas_zona.DTOs.Requests.VentaRequest;
 import com.futuro_digital.ventas_zona.DTOs.Response.VentaResponse;
 import com.futuro_digital.ventas_zona.Mapper.ResponseMapper;
-import com.futuro_digital.ventas_zona.Models.Articulo;
-import com.futuro_digital.ventas_zona.Models.DetallesVenta;
-import com.futuro_digital.ventas_zona.Models.Vendedor;
-import com.futuro_digital.ventas_zona.Models.Venta;
+import com.futuro_digital.ventas_zona.Models.*;
 import com.futuro_digital.ventas_zona.Repositories.ArticuloRepository;
 import com.futuro_digital.ventas_zona.Repositories.VendedorRepository;
 import com.futuro_digital.ventas_zona.Repositories.VentaRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,7 +29,7 @@ public class VentaServiceImpl implements VentaService {
 
     @Override
     @Transactional
-    public VentaResponse crearVenta(VentaRequest request) {
+    public VentaResponse crearVenta(VentaRequest request, User user) {
         Vendedor vendedor = vendedorRepository
                 .findByIdVendedorAndActivoTrue(request.idVendedor())
                 .orElseThrow(()->new EntityNotFoundException("Vendedor con ID: "+request.idVendedor()+" no encontrado!"));
@@ -39,6 +37,7 @@ public class VentaServiceImpl implements VentaService {
         Venta venta = Venta.builder()
                 .fechaVenta(LocalDate.now())
                 .vendedor(vendedor)
+                .usuario(user)
                 .activo(true)
                 .build();
 
@@ -80,14 +79,34 @@ public class VentaServiceImpl implements VentaService {
 
     @Override
     @Transactional(readOnly = true)
+    public VentaResponse buscarVentaUsuario(Long idVenta, User user) {
+        return ResponseMapper.toResponse(ventaRepository
+                .findByIdVentaAndUsuarioAndActivoTrue(idVenta, user)
+                .orElseThrow(()->new EntityNotFoundException("Venta con ID: "+idVenta+" no encontrado!")));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public List<VentaResponse> ventasLista() {
         return ResponseMapper.ventaResponseList(ventaRepository.findAllByActivoTrue());
     }
 
     @Override
     @Transactional(readOnly = true)
+    public List<VentaResponse> ventasListaUsuario(User user) {
+        return ResponseMapper.ventaResponseList(ventaRepository.findAllByActivoTrueAndUsuario(user));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public List<VentaResponse> ventasInactivas() {
         return ResponseMapper.ventaResponseList(ventaRepository.findAllByActivoFalse());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<VentaResponse> ventasInactivasUsuario(User user) {
+        return ResponseMapper.ventaResponseList(ventaRepository.findAllByActivoFalseAndUsuario(user));
     }
 
     @Override
@@ -107,6 +126,30 @@ public class VentaServiceImpl implements VentaService {
     public void activarVenta(Long idVenta) {
         Venta venta = ventaRepository
                 .findByIdVentaAndActivoFalse(idVenta)
+                .orElseThrow(()->new EntityNotFoundException("Venta con ID: "+idVenta+" no encontrado!"));
+
+        venta.setActivo(true);
+
+        ventaRepository.save(venta);
+    }
+
+    @Override
+    @Transactional
+    public void eliminarVentaUsuario(Long idVenta, User user) {
+        Venta venta = ventaRepository
+                .findByIdVentaAndUsuarioAndActivoTrue(idVenta, user)
+                .orElseThrow(()->new EntityNotFoundException("Venta con ID: "+idVenta+" no encontrado!"));
+
+        venta.setActivo(false);
+
+        ventaRepository.save(venta);
+    }
+
+    @Override
+    @Transactional
+    public void activarVentaUsuario(Long idVenta, User user) {
+        Venta venta = ventaRepository
+                .findByIdVentaAndUsuarioAndActivoFalse(idVenta, user)
                 .orElseThrow(()->new EntityNotFoundException("Venta con ID: "+idVenta+" no encontrado!"));
 
         venta.setActivo(true);
