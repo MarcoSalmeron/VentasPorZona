@@ -32,7 +32,7 @@ public class VentaServiceImpl implements VentaService {
     public VentaResponse crearVenta(VentaRequest request, User user) {
         Vendedor vendedor = vendedorRepository
                 .findByIdVendedorAndActivoTrue(request.idVendedor())
-                .orElseThrow(()->new EntityNotFoundException("Vendedor con ID: "+request.idVendedor()+" no encontrado!"));
+                .orElseThrow(() -> new EntityNotFoundException("Vendedor con ID: " + request.idVendedor() + " no encontrado!"));
 
         Venta venta = Venta.builder()
                 .fechaVenta(LocalDate.now())
@@ -44,7 +44,7 @@ public class VentaServiceImpl implements VentaService {
         for (DetallesVentaRequest detalleReq : request.detalles()) {
             Articulo articulo = articuloRepository
                     .findByIdArticuloAndActivoTrue(detalleReq.idArticulo())
-                    .orElseThrow(()->new EntityNotFoundException("Artículo con ID: " + detalleReq.idArticulo() + " no encontrado!"));
+                    .orElseThrow(() -> new EntityNotFoundException("Artículo con ID: " + detalleReq.idArticulo() + " no encontrado!"));
 
             Integer cantidad = detalleReq.cantidad();
             if (cantidad <= 0)
@@ -56,14 +56,13 @@ public class VentaServiceImpl implements VentaService {
             if (articulo.getCantidadAlmacen() <= 0) articulo.setActivo(false);
 
             DetallesVenta detalle = DetallesVenta.builder()
-                            .venta(venta)
-                            .articulo(articulo)
-                            .unidadesVendidas(cantidad)
-                            .total(articulo.getPrecioUnitario() * cantidad)
-                            .build();
+                    .venta(venta)
+                    .articulo(articulo)
+                    .unidadesVendidas(cantidad)
+                    .total(articulo.getPrecioUnitario() * cantidad)
+                    .build();
 
             venta.getDetalles().add(detalle);
-            articulo.getDetalles().add(detalle);
         }
 
         return ResponseMapper.toResponse(ventaRepository.save(venta));
